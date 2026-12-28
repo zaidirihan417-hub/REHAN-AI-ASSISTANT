@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REHAN AI</title>
+<style>
+body {
+  background: #080b14;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #00d9ff; margin-top: 60px; }
+p { color: #aaa; }
+button {
+  background: #00bfff;
+  color: black;
+  border: 0;
+  padding: 16px 30px;
+  border-radius: 30px;
+  font-size: 18px;
+  margin: 12px;
+}
+#output {
+  background: #171d2b;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 25px;
+  min-height: 60px;
+}
+</style>
+</head>
+<body>
+
+<h1>🤖 REHAN AI</h1>
+<p>Your Personal AI Assistant</p>
+
+<button onclick="startListening()">🎤 Hey Rehan</button>
+
+<div id="output">नमस्ते Rehan! मैं तैयार हूँ।</div>
+
+<script>
+function speak(text) {
+  let voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "hi-IN";
+  speechSynthesis.speak(voice);
+  document.getElementById("output").innerText = text;
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speak("आपका ब्राउज़र Voice Recognition सपोर्ट नहीं करता।");
+    return;
+  }
+
+  let recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    let command = event.results[0][0].transcript;
+    document.getElementById("output").innerText = command;
+
+    if (command.toLowerCase().includes("hello")) {
+      speak("Hello Rehan! कैसे हो?");
+    } else {
+      speak("Rehan, आपने कहा " + command);
+    }
+  };
+}
+</script>
+
+</body>
+</html>
