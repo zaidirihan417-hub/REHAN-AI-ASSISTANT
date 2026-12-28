@@ -158,18 +158,40 @@ function downloadReel(){
  a.click();
 }
 
-function listen(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert("Voice recognition supported nahi hai.");return;}
- let r=new SR();
- r.lang="hi-IN";
- r.onresult=e=>{
-  let t=e.results[0][0].transcript;
-  document.getElementById("voiceResult").innerText=t;
-  if(t.toLowerCase().includes("shayari"))generate();
- };
- r.start();
+
+function speak(text) {
+  let msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "hi-IN";
+  msg.rate = 0.95;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(msg);
 }
-</script>
-</body>
-</html>
+
+function listen() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    alert("Voice recognition supported nahi hai.");
+    return;
+  }
+
+  let r = new SR();
+  r.lang = "hi-IN";
+
+  r.onresult = function(e) {
+    let t = e.results[0][0].transcript;
+    document.getElementById("voiceResult").innerText = t;
+
+    if (t.toLowerCase().includes("shayari")) {
+      generate();
+      let answer = document.getElementById("result").innerText;
+      speak(answer);
+    } else {
+      speak("Rehan, maine aapki baat sun li. Main aapki madad ke liye taiyar hoon.");
+    }
+  };
+
+  r.start();
+}
+ 
