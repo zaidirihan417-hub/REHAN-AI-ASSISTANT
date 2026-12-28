@@ -5,193 +5,385 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REHAN AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080808;color:white;
- font-family:Arial;text-align:center;padding:20px
+ margin:0;background:#07090f;color:white;
+ font-family:Arial,sans-serif;padding:16px;
 }
-h1{color:#00d9ff;font-size:32px}
+header{text-align:center;padding:20px}
+header h1{color:#00dcff;font-size:34px;margin:8px}
+header p{color:#aaa}
 .card{
- background:#171717;padding:18px;
- border-radius:16px;margin:18px auto;
- max-width:500px
+ background:#151923;border:1px solid #252e40;
+ border-radius:16px;padding:17px;
+ margin:16px auto;max-width:550px;
 }
-textarea,input{
- width:100%;padding:14px;
- background:#292929;color:white;
- border:1px solid #444;border-radius:10px;
- margin:8px 0;font-size:16px
+h2{color:#00dcff;font-size:20px}
+input,textarea,select{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:10px;border:1px solid #394358;
+ background:#090d16;color:white;font-size:16px;
 }
 button{
- background:#00cfff;color:black;
- border:0;padding:13px 18px;
- border-radius:10px;font-weight:bold;
- margin:6px;font-size:15px
+ background:#00cfff;color:#001018;
+ border:0;border-radius:10px;
+ padding:13px 16px;margin:5px;
+ font-weight:bold;font-size:15px;
 }
-#result{
- white-space:pre-wrap;color:#00eaff;
- padding:15px;min-height:50px
+button:active{transform:scale(.97)}
+.result{
+ background:#090d16;padding:15px;
+ border-radius:10px;min-height:45px;
+ white-space:pre-wrap;line-height:1.6;
+ overflow-wrap:anywhere;
 }
-canvas{width:100%;max-width:300px;background:black}
+canvas{
+ width:100%;max-width:300px;
+ display:block;margin:12px auto;
+ background:black;border-radius:10px;
+}
+.small{color:#9da9bd;font-size:13px}
+footer{text-align:center;color:#888;padding:20px}
 </style>
 </head>
+
 <body>
 
+<header>
 <h1>🤖 REHAN AI</h1>
 <p>Your Personal AI Assistant</p>
+<p>🖤 REHAN AFTER DARK</p>
+</header>
 
 <div class="card">
-<h2>👑 Shayari Generator</h2>
-<button onclick="generate()">Generate Shayari</button>
-<div id="result">अपनी शायरी यहाँ पाएँगे।</div>
-<button onclick="copyText()">Copy Shayari</button>
+<h2>🧠 AI CHAT</h2>
+<div id="chat" class="result">नमस्ते Rehan! मैं तुम्हारा REHAN AI हूँ।</div>
+<input id="question" placeholder="मुझसे कुछ भी पूछो...">
+<button onclick="sendMessage()">Send Message</button>
+<button onclick="startChatVoice()">🎤 बोलकर पूछो</button>
+<button onclick="speakChat()">🔊 जवाब सुनो</button>
+<p class="small">यह शुरुआती ऑफलाइन चैट सिस्टम है।</p>
 </div>
 
 <div class="card">
-<h2>🎬 Instagram Reel Creator</h2>
-<textarea id="reelText"
+<h2>👑 SHAYARI GENERATOR</h2>
+<select id="style">
+<option value="attitude">Gangster Attitude</option>
+<option value="sad">Sad Shayari</option>
+<option value="love">Love Shayari</option>
+<option value="royal">Royal Attitude</option>
+</select>
+<button onclick="generateShayari()">Generate Shayari</button>
+<div id="shayari" class="result">यहाँ शायरी आएगी।</div>
+<button onclick="copyShayari()">Copy Shayari</button>
+</div>
+
+<div class="card">
+<h2>🎬 INSTAGRAM REEL CREATOR</h2>
+<textarea id="reelText" rows="4"
 placeholder="अपनी शायरी यहाँ लिखो..."></textarea>
-<button onclick="makeReel()">Create Reel</button>
-<br>
-<canvas id="screen" width="720" height="1280"></canvas>
-<br>
-<button onclick="downloadReel()">Download Reel</button>
-<p id="status">अपनी Reel तैयार करो।</p>
+
+<button onclick="createReel()">🎥 Create Reel</button>
+
+<canvas id="video" width="720" height="1280"></canvas>
+
+<div id="reelStatus" class="result">तुम्हारी Reel यहाँ तैयार होगी।</div>
+
+<button onclick="downloadReel()">📥 Download Video</button>
+<p class="small">वीडियो WebM फॉर्मेट में बनेगा।</p>
 </div>
 
 <div class="card">
-<h2>📝 Caption & Hashtags</h2>
-<button onclick="caption()">Generate Caption</button>
-<div id="captionText"></div>
+<h2>✍️ CAPTION & HASHTAGS</h2>
+<button onclick="generateCaption()">Generate Caption</button>
+<div id="caption" class="result"></div>
+<button onclick="copyCaption()">Copy Caption</button>
 </div>
 
 <div class="card">
-<h2>🎤 Voice Assistant</h2>
-<button onclick="listen()">Speak to Rehan AI</button>
-<div id="voiceResult">मैं सुनने के लिए तैयार हूँ।</div>
+<h2>🎤 VOICE ASSISTANT</h2>
+<button onclick="startVoice()">🎙️ Speak to Rehan AI</button>
+<div id="voiceStatus" class="result">
+नमस्ते Rehan! बोलकर देखो।
 </div>
+<button onclick="repeatVoice()">🔊 Repeat Answer</button>
+</div>
+
+<footer>
+Made with ❤️ for Rehan<br>
+REHAN AI Version 1.0
+</footer>
 
 <script>
-const lines=[
-"खामोशी मेरी पहचान है, और वक्त मेरा जवाब।",
-"हमसे मुकाबला करने से पहले अपना कद देख लेना।",
-"नाम छोटा है, लेकिन पहचान बड़ी होगी।",
-"अकेले चलते हैं, इसलिए किसी के मोहताज नहीं।",
-"बदलते नहीं हम, बस पहचानना छोड़ देते हैं।",
-"अपना दौर आएगा नहीं, हम खुद लाएँगे।"
-];
 
-let currentVideo=null;
+let lastAnswer="";
+let lastVideo=null;
+let lastCaption="";
 
-function generate(){
- let s=lines[Math.floor(Math.random()*lines.length)];
- document.getElementById("result").innerText=s;
- document.getElementById("reelText").value=s;
+function speak(text){
+ if(!("speechSynthesis" in window)){
+ alert("Speech support available nahi hai.");
+ return;
+ }
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="hi-IN";
+ msg.rate=0.95;
+ speechSynthesis.speak(msg);
+ lastAnswer=text;
 }
 
-function copyText(){
- let t=document.getElementById("result").innerText;
- navigator.clipboard.writeText(t);
- alert("Shayari copied!");
-}
-
-function caption(){
- document.getElementById("captionText").innerText=
- "Khamoshi hi meri pehchaan hai. 🖤🔥\n#attitude #shayari #reels #rehan";
-}
-
-function makeReel(){
- const c=document.getElementById("screen");
- const ctx=c.getContext("2d");
- const text=document.getElementById("reelText").value.trim();
- if(!text){alert("Pehle shayari likho!");return;}
-
- let frames=0;
- let stream=c.captureStream(30);
- let chunks=[];
- let recorder=new MediaRecorder(stream,{mimeType:"video/webm"});
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{
- currentVideo=new Blob(chunks,{type:"video/webm"});
- document.getElementById("status").innerText="Reel ready! Download karo.";
+function generateShayari(){
+ const data={
+ attitude:[
+ "हमारी खामोशी को कमजोरी मत समझना,\nवक्त आने पर पहचान भी बदल देंगे।",
+ "नाम छोटा सही, मगर पहचान बड़ी रखते हैं,\nहम दुश्मनों से नहीं, अपने उसूलों से लड़ते हैं।",
+ "हमसे जलने वालों की अलग कहानी है,\nहमारी तो खामोशी भी खानदानी है।",
+ "औकात की बात मत करना जनाब,\nहम वहाँ खड़े हैं जहाँ रास्ते खत्म होते हैं।"
+ ],
+ sad:[
+ "चेहरे पर मुस्कान रखी है,\nदिल में कई तूफान छुपाए हैं।",
+ "सबको अपना समझा हमने,\nऔर खुद को ही अकेला पाया।"
+ ],
+ love:[
+ "तेरी मुस्कान से दिन बन जाता है,\nतेरा नाम ही सुकून दे जाता है।",
+ "मोहब्बत लफ्जों की मोहताज नहीं,\nकुछ एहसास खामोशी में भी होते हैं।"
+ ],
+ royal:[
+ "ताज की ख्वाहिश नहीं रखते,\nअपनी पहचान खुद बनाते हैं।",
+ "अंदाज अपना अलग रखते हैं,\nइसलिए चर्चे भी अलग होते हैं।"
+ ]
  };
+ let s=document.getElementById("style").value;
+ let arr=data[s];
+ let result=arr[Math.floor(Math.random()*arr.length)];
+ document.getElementById("shayari").innerText=result;
+ document.getElementById("reelText").value=result;
+ lastAnswer=result;
+}
+
+function copyShayari(){
+ let t=document.getElementById("shayari").innerText;
+ if(t)navigator.clipboard.writeText(t).then(()=>alert("Copied!"));
+}
+
+function generateCaption(){
+ let text="Khamoshi hi meri pehchaan hai. 🖤🔥\n#rehanafterdark #shayari #attitude #reels";
+ document.getElementById("caption").innerText=text;
+ lastCaption=text;
+}
+
+function copyCaption(){
+ navigator.clipboard.writeText(lastCaption)
+ .then(()=>alert("Caption copied!"));
+}
+
+function answerQuestion(q){
+ let t=q.toLowerCase();
+ if(t.includes("shayari")){
+ generateShayari();
+ return document.getElementById("shayari").innerText;
+ }
+ if(t.includes("reel") || t.includes("वीडियो"))
+ return "Rehan, Reel Creator खोलो और अपनी शायरी लिखकर Create Reel दबाओ।";
+ if(t.includes("naam") || t.includes("नाम"))
+ return "मेरा नाम REHAN AI है। मैं तुम्हारा personal assistant हूँ।";
+ if(t.includes("hello") || t.includes("hi") || t.includes("हेलो"))
+ return "Hello Rehan! कैसे हो? आज क्या बनाना है?";
+ if(t.includes("instagram"))
+ return "मैं तुम्हारे Instagram के लिए शायरी, कैप्शन और Reel तैयार करने में मदद कर सकता हूँ।";
+ return "Rehan, मैंने तुम्हारी बात सुनी। अभी मेरा शुरुआती चैट सिस्टम है। मैं शायरी, कैप्शन और Reel बनाने में मदद कर सकता हूँ।";
+}
+
+function sendMessage(){
+ let q=document.getElementById("question").value.trim();
+ if(!q)return;
+ let a=answerQuestion(q);
+ document.getElementById("chat").innerText=
+ "तुम: "+q+"\n\nREHAN AI: "+a;
+ lastAnswer=a;
+ document.getElementById("question").value="";
+}
+
+function speakChat(){
+ if(lastAnswer)speak(lastAnswer);
+}
+
+function startChatVoice(){
+ listenFor("chat");
+}
+
+function startVoice(){
+ listenFor("assistant");
+}
+
+function listenFor(type){
+ const SR=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+ if(!SR){
+ alert("Chrome voice recognition support nahi kar raha.");
+ return;
+ }
+
+ let recognition=new SR();
+ recognition.lang="hi-IN";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+
+ let status=document.getElementById("voiceStatus");
+ status.innerText="🎤 सुन रहा हूँ...";
+
+ recognition.onresult=function(e){
+ let text=e.results[0][0].transcript;
+ let answer=answerQuestion(text);
+
+ status.innerText="तुमने कहा: "+text+
+ "\n\nREHAN AI: "+answer;
+
+ if(type==="chat"){
+ document.getElementById("chat").innerText=
+ "तुम: "+text+"\n\nREHAN AI: "+answer;
+ }else{
+ speak(answer);
+ }
+ };
+
+ recognition.onerror=function(e){
+ status.innerText="Voice error: "+e.error+
+ ". Microphone permission check करो।";
+ };
+
+ recognition.onend=function(){
+ console.log("Listening stopped");
+ };
+
+ try{
+ recognition.start();
+ }catch(e){
+ status.innerText="दोबारा कोशिश करो।";
+ }
+}
+
+function repeatVoice(){
+ if(lastAnswer)speak(lastAnswer);
+}
+
+function createReel(){
+ const canvas=document.getElementById("video");
+ const ctx=canvas.getContext("2d");
+ let text=document.getElementById("reelText").value.trim();
+
+ if(!text){
+ alert("पहले शायरी लिखो!");
+ return;
+ }
+
+ if(!canvas.captureStream || !window.MediaRecorder){
+ alert("इस ब्राउज़र में वीडियो रिकॉर्डिंग उपलब्ध नहीं है।");
+ return;
+ }
+
+ let mime="video/webm;codecs=vp9";
+ if(!MediaRecorder.isTypeSupported(mime)){
+ mime="video/webm";
+ }
+ if(!MediaRecorder.isTypeSupported(mime)){
+ alert("Video recording supported नहीं है।");
+ return;
+ }
+
+ let stream=canvas.captureStream(30);
+ let chunks=[];
+ let recorder=new MediaRecorder(stream,{mimeType:mime});
+
+ recorder.ondataavailable=e=>{
+ if(e.data.size>0)chunks.push(e.data);
+ };
+
+ recorder.onstop=()=>{
+ lastVideo=new Blob(chunks,{type:"video/webm"});
+ document.getElementById("reelStatus").innerText=
+ "✅ तुम्हारी Reel तैयार है! अब Download Video दबाओ।";
+ };
+
+ let words=text.split(/\s+/);
+ let lines=[];
+ let line="";
+
+ ctx.font="bold 48px Arial";
+
+ words.forEach(word=>{
+ let test=line?line+" "+word:word;
+ if(ctx.measureText(test).width>580 && line){
+ lines.push(line);
+ line=word;
+ }else{
+ line=test;
+ }
+ });
+ if(line)lines.push(line);
+
+ let frame=0;
+ let total=150;
+
+ document.getElementById("reelStatus").innerText=
+ "Reel बन रही है...";
+
  recorder.start();
 
  function draw(){
-  ctx.fillStyle="#050505";
-  ctx.fillRect(0,0,720,1280);
-  ctx.fillStyle="#00d9ff";
-  ctx.font="bold 38px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("REHAN",360,180);
+ ctx.fillStyle="#050505";
+ ctx.fillRect(0,0,720,1280);
 
-  ctx.fillStyle="white";
-  ctx.font="bold 48px Arial";
-  let words=text.split(" ");
-  let rows=[],line="";
-  words.forEach(w=>{
-   if(ctx.measureText(line+" "+w).width>580){
-    rows.push(line);line=w;
-   }else line+=(line?" ":"")+w;
-  });
-  if(line)rows.push(line);
-  rows.forEach((r,i)=>{
-   ctx.fillText(r,360,560+(i-rows.length/2)*70);
-  });
-  ctx.fillStyle="#888";
-  ctx.font="30px Arial";
-  ctx.fillText("🖤 REHAN AFTER DARK",360,1120);
-  frames++;
-  if(frames<150)requestAnimationFrame(draw);
-  else recorder.stop();
+ ctx.textAlign="center";
+ ctx.fillStyle="#00d9ff";
+ ctx.font="bold 48px Arial";
+ ctx.fillText("REHAN",360,190);
+
+ ctx.fillStyle="white";
+ ctx.font="bold 48px Arial";
+
+ let reveal=Math.min(lines.length,
+ Math.floor(frame/20)+1);
+ let start=640-(reveal*35);
+
+ lines.slice(0,reveal).forEach((l,i)=>{
+ ctx.fillText(l,360,start+i*75);
+ });
+
+ ctx.fillStyle="#888";
+ ctx.font="30px Arial";
+ ctx.fillText("REHAN AFTER DARK",360,1110);
+
+ frame++;
+
+ if(frame<total){
+ requestAnimationFrame(draw);
+ }else{
+ recorder.stop();
  }
+ }
+
  draw();
- document.getElementById("status").innerText="Reel ban rahi hai...";
 }
 
 function downloadReel(){
- if(!currentVideo){alert("Pehle Create Reel dabao.");return;}
- let url=URL.createObjectURL(currentVideo);
+ if(!lastVideo){
+ alert("पहले Create Reel दबाओ और वीडियो तैयार होने दो।");
+ return;
+ }
+
+ let url=URL.createObjectURL(lastVideo);
  let a=document.createElement("a");
- a.href=url;a.download="REHAN-REEL.webm";
+ a.href=url;
+ a.download="REHAN-REEL.webm";
  a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 
-
-function speak(text) {
-  let msg = new SpeechSynthesisUtterance(text);
-  msg.lang = "hi-IN";
-  msg.rate = 0.95;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(msg);
-}
-
-function listen() {
-  const SR = window.SpeechRecognition ||
-             window.webkitSpeechRecognition;
-
-  if (!SR) {
-    alert("Voice recognition supported nahi hai.");
-    return;
-  }
-
-  let r = new SR();
-  r.lang = "hi-IN";
-
-  r.onresult = function(e) {
-    let t = e.results[0][0].transcript;
-    document.getElementById("voiceResult").innerText = t;
-
-    if (t.toLowerCase().includes("shayari")) {
-      generate();
-      let answer = document.getElementById("result").innerText;
-      speak(answer);
-    } else {
-      speak("Rehan, maine aapki baat sun li. Main aapki madad ke liye taiyar hoon.");
-    }
-  };
-
-  r.start();
-}
- 
+</script>
+</body>
+</html>
