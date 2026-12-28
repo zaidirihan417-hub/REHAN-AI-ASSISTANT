@@ -3,34 +3,37 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REHAN AI</title>
 <style>
-body {
-  background: #080b14;
-  color: white;
-  font-family: Arial;
-  text-align: center;
-  padding: 25px;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial;text-align:center;padding:20px
 }
-h1 { color: #00d9ff; margin-top: 60px; }
-p { color: #aaa; }
-button {
-  background: #00bfff;
-  color: black;
-  border: 0;
-  padding: 16px 30px;
-  border-radius: 30px;
-  font-size: 18px;
-  margin: 12px;
+h1{color:#00d9ff;font-size:32px}
+.card{
+ background:#171717;padding:18px;
+ border-radius:16px;margin:18px auto;
+ max-width:500px
 }
-#output {
-  background: #171d2b;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 25px;
-  min-height: 60px;
+textarea,input{
+ width:100%;padding:14px;
+ background:#292929;color:white;
+ border:1px solid #444;border-radius:10px;
+ margin:8px 0;font-size:16px
 }
+button{
+ background:#00cfff;color:black;
+ border:0;padding:13px 18px;
+ border-radius:10px;font-weight:bold;
+ margin:6px;font-size:15px
+}
+#result{
+ white-space:pre-wrap;color:#00eaff;
+ padding:15px;min-height:50px
+}
+canvas{width:100%;max-width:300px;background:black}
 </style>
 </head>
 <body>
@@ -38,44 +41,135 @@ button {
 <h1>🤖 REHAN AI</h1>
 <p>Your Personal AI Assistant</p>
 
-<button onclick="startListening()">🎤 Hey Rehan</button>
+<div class="card">
+<h2>👑 Shayari Generator</h2>
+<button onclick="generate()">Generate Shayari</button>
+<div id="result">अपनी शायरी यहाँ पाएँगे।</div>
+<button onclick="copyText()">Copy Shayari</button>
+</div>
 
-<div id="output">नमस्ते Rehan! मैं तैयार हूँ।</div>
+<div class="card">
+<h2>🎬 Instagram Reel Creator</h2>
+<textarea id="reelText"
+placeholder="अपनी शायरी यहाँ लिखो..."></textarea>
+<button onclick="makeReel()">Create Reel</button>
+<br>
+<canvas id="screen" width="720" height="1280"></canvas>
+<br>
+<button onclick="downloadReel()">Download Reel</button>
+<p id="status">अपनी Reel तैयार करो।</p>
+</div>
+
+<div class="card">
+<h2>📝 Caption & Hashtags</h2>
+<button onclick="caption()">Generate Caption</button>
+<div id="captionText"></div>
+</div>
+
+<div class="card">
+<h2>🎤 Voice Assistant</h2>
+<button onclick="listen()">Speak to Rehan AI</button>
+<div id="voiceResult">मैं सुनने के लिए तैयार हूँ।</div>
+</div>
 
 <script>
-function speak(text) {
-  let voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "hi-IN";
-  speechSynthesis.speak(voice);
-  document.getElementById("output").innerText = text;
+const lines=[
+"खामोशी मेरी पहचान है, और वक्त मेरा जवाब।",
+"हमसे मुकाबला करने से पहले अपना कद देख लेना।",
+"नाम छोटा है, लेकिन पहचान बड़ी होगी।",
+"अकेले चलते हैं, इसलिए किसी के मोहताज नहीं।",
+"बदलते नहीं हम, बस पहचानना छोड़ देते हैं।",
+"अपना दौर आएगा नहीं, हम खुद लाएँगे।"
+];
+
+let currentVideo=null;
+
+function generate(){
+ let s=lines[Math.floor(Math.random()*lines.length)];
+ document.getElementById("result").innerText=s;
+ document.getElementById("reelText").value=s;
 }
 
-function startListening() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+function copyText(){
+ let t=document.getElementById("result").innerText;
+ navigator.clipboard.writeText(t);
+ alert("Shayari copied!");
+}
 
-  if (!SpeechRecognition) {
-    speak("आपका ब्राउज़र Voice Recognition सपोर्ट नहीं करता।");
-    return;
-  }
+function caption(){
+ document.getElementById("captionText").innerText=
+ "Khamoshi hi meri pehchaan hai. 🖤🔥\n#attitude #shayari #reels #rehan";
+}
 
-  let recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
-  recognition.start();
+function makeReel(){
+ const c=document.getElementById("screen");
+ const ctx=c.getContext("2d");
+ const text=document.getElementById("reelText").value.trim();
+ if(!text){alert("Pehle shayari likho!");return;}
 
-  recognition.onresult = function(event) {
-    let command = event.results[0][0].transcript;
-    document.getElementById("output").innerText = command;
+ let frames=0;
+ let stream=c.captureStream(30);
+ let chunks=[];
+ let recorder=new MediaRecorder(stream,{mimeType:"video/webm"});
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{
+ currentVideo=new Blob(chunks,{type:"video/webm"});
+ document.getElementById("status").innerText="Reel ready! Download karo.";
+ };
+ recorder.start();
 
-    if (command.toLowerCase().includes("hello")) {
-      speak("Hello Rehan! कैसे हो?");
-    } else {
-      speak("Rehan, आपने कहा " + command);
-    }
-  };
+ function draw(){
+  ctx.fillStyle="#050505";
+  ctx.fillRect(0,0,720,1280);
+  ctx.fillStyle="#00d9ff";
+  ctx.font="bold 38px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("REHAN",360,180);
+
+  ctx.fillStyle="white";
+  ctx.font="bold 48px Arial";
+  let words=text.split(" ");
+  let rows=[],line="";
+  words.forEach(w=>{
+   if(ctx.measureText(line+" "+w).width>580){
+    rows.push(line);line=w;
+   }else line+=(line?" ":"")+w;
+  });
+  if(line)rows.push(line);
+  rows.forEach((r,i)=>{
+   ctx.fillText(r,360,560+(i-rows.length/2)*70);
+  });
+  ctx.fillStyle="#888";
+  ctx.font="30px Arial";
+  ctx.fillText("🖤 REHAN AFTER DARK",360,1120);
+  frames++;
+  if(frames<150)requestAnimationFrame(draw);
+  else recorder.stop();
+ }
+ draw();
+ document.getElementById("status").innerText="Reel ban rahi hai...";
+}
+
+function downloadReel(){
+ if(!currentVideo){alert("Pehle Create Reel dabao.");return;}
+ let url=URL.createObjectURL(currentVideo);
+ let a=document.createElement("a");
+ a.href=url;a.download="REHAN-REEL.webm";
+ a.click();
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice recognition supported nahi hai.");return;}
+ let r=new SR();
+ r.lang="hi-IN";
+ r.onresult=e=>{
+  let t=e.results[0][0].transcript;
+  document.getElementById("voiceResult").innerText=t;
+  if(t.toLowerCase().includes("shayari"))generate();
+ };
+ r.start();
 }
 </script>
-
 </body>
 </html>
